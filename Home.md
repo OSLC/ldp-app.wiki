@@ -3,8 +3,9 @@
 ldp-app is an OSLC4JS sub-project that implements an sample LDP Web application server. ldp-app uses the ldp-service and other Express.js middleware components to add LDP capabilities to the application. The server uses MongoDB for persistance.
 
 This Web application provides a simple Browser based UI that can be used to do CRUD operations on LDP containers and resources. The entity request and response bodies are given in RDF source using Turtle. Resources are also displayed in a simple graph as shown in the following figure. 
+![ldp-app screenshot](https://github.com/OSLC/ldp-app/blob/master/screenshot.png)
+Selecting the GET method and pressing the GET button with the `http://ldp-app.mybluemix.net/r/` specified returns RDF Turtle source representing the content of the root LDPC `r`.
 
-Selecting the GET method and pressing the GET button with the `http://ldp-app.mybluemix.net/r/` specified return RDF Turtle source representing the content of the root LDPC `r`
     <http://ldp-app.mybluemix.net/r/> 
       a <http://www.w3.org/ns/ldp#Resource>, 
         <http://www.w3.org/ns/ldp#RDFSource>, 
@@ -15,6 +16,7 @@ Selecting the GET method and pressing the GET button with the `http://ldp-app.my
           <http://ldp-app.mybluemix.net/r/res1455571806059>.
 
 When using POST to create new Bug or Feature resources, be sure to include a URI for the resource in the provided template.
+
     @prefix dcterms: <http://purl.org/dc/terms/>.
     @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#>.
     @prefix bt:      <http://example.org/vocab/bugtracker#>.
