@@ -22,7 +22,7 @@ Default configuration information is provided by this app in file config.js. Con
 * mongoURL: The MongoDB database URL, e.g., mongodb://localhost:27017/ldp
 All the environment information is handled by file env.js. The default properties are provided in config.json file, and may be overridden by things in the user's environment, or the VCAP Bluemix environment for a Bluemix app.
 
-# Implementation Notes
+# Visualization
 
 The Visualization capability is Express middleware that needs access to the MongoDB database. The db is exported from the ldp-service as an exported db property.
 
