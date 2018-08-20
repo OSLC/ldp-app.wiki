@@ -6,7 +6,7 @@ Defines a simple algorithm for creating an HTTP REST API for any domain model le
 Generally every class in the domain model is a gettable candidate, but not all classes need to be directly accessible. Sometimes simple related classes can be treaded as "local" resources. Structured data classes (UML DataType) like Address are a good example. These local resource generally don't have any outgoing links to other resources and don't need to be directly accessible.
 
 
-![Pasted Graphic 1.tiff](blob:https://euangoddard.github.io/4543f291-67a3-4f35-853f-4c926ef6f4fc)
+![Example Domain Model](https://euangoddard.github.io/4543f291-67a3-4f35-853f-4c926ef6f4fc))
 
 Each gettable resource is a SPQRQL graph.
 
