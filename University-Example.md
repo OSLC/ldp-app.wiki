@@ -234,6 +234,7 @@ WHERE {GRAPH <http://localhost:3000/univ/umaine> {
 | <http://localhost:3000/univ/students/727175> |
 | <http://localhost:3000/univ/students/727188> |
 ------------------------------------------------
+```
 
 Combining them in a subquery to implement the following GET:
 
@@ -264,6 +265,7 @@ WHERE {GRAPH ?membershipResource {
 | <http://localhost:3000/univ/students/727175> |
 | <http://localhost:3000/univ/students/727188> |
 ------------------------------------------------
+```
 
 The nested select gets the DirectContainer's ldp:membershipResource and ldp:hasMemberRelation property.
 
