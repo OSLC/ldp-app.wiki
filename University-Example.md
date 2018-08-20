@@ -1,4 +1,4 @@
-**University Example GSP**
+# University Example GSP
 
 This example provides content to explore implementing the ldp-service abstract storage service (storage.js) using Graph Storage Protocol introduced in SPARQL Update.
 
@@ -59,13 +59,13 @@ The **Gettable resources** (with examples) will be:
 -   Professor ---> http://localhost:3000/univ/umaine/teachers/P154567
 -   Course ---> http://localhost:3000/univ/umaine/courses/CS101
 
-**Designing the repository content for LDP using Fuseki/SPARQL Update**
+## Designing the repository content for LDP using Fuseki/SPARQL Update
 
 The university, student, course, etc. resources are the same - each graph contains only the triples listed.
 
 If the university includes triples for students, teachers and courses, these assertions are also included in the graph for the university. That is, the actual triples for DirectContainers are asserted using the membershipResource-URI hasMembreRelation memberResource-URI, they are not asserted in the LDPC themselves. Rather the LDPCs are used to create a REST API for creating news members of these relationships, adding members, getting members (using generic container methods), and removing members. This why it isn't necessary to define all these REST functions on each of the domain properties. This simplifies the domain REST API and provides good code reuse for containment associations.
 
-Each DirectContainer is also a graph
+Each DirectContainer is also a graph.
 
 No containment or membership triples are asserted for the DirectContainers.
 
@@ -126,35 +126,35 @@ cd ~/bin/jena-fuseki1-3.8.0
 
 Fuseki SPARQL endpoint: <http://localhost:3030/sparql.tpl>
 
-**Creating this example in fuseki univ dataset**
+## Creating this example in fuseki univ dataset
 
 See the curl commands in example/umaine-sparql.sh for how to create each of the sample resources.
 
-**Get all the graphs in the univ data set**
+### Get all the graphs in the univ data set
 
 ```
 select *
 where {graph ?g {}}
 ```
 
-**Get everything**
+### Get everything
 
 ```
 select *
 where {graph ?g {?s ?p ?o}}
 ```
 
-**Get all the information about umaine**
+### Get all the information about umaine
 ```
 select *
 where {graph <http://localhost:3000/univ/umaine> {?s ?p ?o.}}
 ```
 
-**Delete umaine  (in order to start over)**
+### Delete umaine  (in order to start over)
 
 `with <http://localhost:3000/univ/umaine> delete {?s ?p ?o} where {?s ?p ?o.}`
 
-**Add umaine to the univ data set**
+### Add umaine to the univ data set
 
 There are multiple ways:
 
@@ -185,10 +185,11 @@ curl --request PUT \
  --header 'Content-Type: text/turtle' \
  --data-binary @./umaine.ttl \
  --verbose
+```
 
-**LDPC DirectContainer Operations**
+## LDPC DirectContainer Operations
 
-**GET all the umaine students using the students LDPC**
+### GET all the umaine students using the students LDPC
 
 This would be a GET on the students LDPC DirectContainer, which is a query on the ldp:hasMemberRelation property of the DirectContainer's ldp:membershipResource resource. The interaction model is DirectContainer in this case.
 
