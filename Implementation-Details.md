@@ -1,6 +1,4 @@
-**LDPjs Implementation Details**
-
-Documenting the overall architecture of LDP.js by following a GET operation from start to finish.
+Documents the overall architecture of LDP.js by following a GET operation from start to finish.
 
 LDPjs is a Node.js web application for handling LDP requests and displaying them using a simple graph. Key components:
 
@@ -14,7 +12,7 @@ LDPjs is a Node.js web application for handling LDP requests and displaying them
 
 Most of the rest of these notes cover details in service.js.
 
-**GET: function get(req, res, includeBody)**
+## GET: function get(req, res, includeBody)
 
 includeBody is a boolean to determine if the body should be returned - resource.head calls get(req, res, false), resource.get calls get(req, res, true) to share the common code. The problem is that head still causes the resource to be read and serialized, even though it isn't sent. This is inefficient, but may be necessary in order calculate the common headers and set the proper link headers for LDP containment..
 
@@ -24,7 +22,7 @@ examines err to set status codes appropriately, does res.sendStatus() and return
 
 examines the request accept header to determine what serializer to use. Note the db may use its own request and accept header to interact with the underlying database, but that is database implementation specific and should not be exposed at this level
 
-**adds common headers** (GET, POST, OPTIONS):
+### adds common headers (GET, POST, OPTIONS):
 
 -   sets Allow header to GET, HEAD, DELETE, OPTIONS
 -   if the document is a container, 
@@ -37,7 +35,7 @@ examines the request accept header to determine what serializer to use. Note the
 
 -   adds PUT to the allow header
 
-**Inserts some calculated triples** that aren't stored in the document: insertCalculatedTriples()
+### Inserts some calculated triples that aren't stored in the document: insertCalculatedTriples()
 
 -   based on preferences, determines how members of a container should be handled. This information is not necessarily stored in the resource, and the membership could be returned in multiple ways based on request preferences in the Prefer header.
 -   handles the LDP container membership predicates for ldp:contains, or the LDP membership predicate
@@ -56,51 +54,17 @@ Representation can be include or omit, and currently the URLs provided only appl
 
 Prefer: return=representation; include="http://www.w3.org/ns/ldp#PreferMinimalContainer"
 
-|
-
-Containment triples 
-
- |
-
 **http://www.w3.org/ns/ldp#PreferContainment**
-
- |
-
 returns: 
-
-*LDPC URI, ldp:contains , resource-URI*
-
- |
-|
-
-Membership triples 
-
- |
+- LDPC URI, ldp:contains , resource-URI
 
 **http://www.w3.org/ns/ldp#PreferMembership**
-
- |
-
-returns:
-
-membership-constant-URI membership-predicate  member-derived-URI
-
-member-derived-URI membership-predicate  membership-constant-URI
-
- |
-|
-
-Minimal- container triples
-
- |
+returns: 
+- membership-constant-URI membership-predicate  member-derived-URI
+- member-derived-URI membership-predicate  membership-constant-URI
 
 **http://www.w3.org/ns/ldp#PreferMinimalContainer**
-
- |
-
 Returns only information about the container, its memberrship resource and relation.
-
- |
 
 membership and containment triples are the same for BasicContainers.
 
@@ -127,9 +91,9 @@ generates an eTag and writes the ETag and Content-Type headers.
 
 if includeBody is true, does res.end(newBuffer(content), 'utf-8') to send the response body. otherwise just does res.end.
 
-**insertCalculatedTriples**
+## insertCalculatedTriples
 
-**PUT:**
+## PUT:
 
 parses the request based on the Content-Type, returns 400 if there's a parse error
 
@@ -140,7 +104,7 @@ attempts to GET the resource
 -   calls putUpdate on an existing document
 -   calls putCreate to put a new document
 
-**putUpdate: updates an existing resource**
+## putUpdate: updates an existing resource
 
 Not allowed on container, only on LDP-RS. 
 
@@ -160,7 +124,7 @@ removes the membership triples for a membership resource so they are not stored 
 
 calls db.put to write the document to the database
 
-**putCreate: creates a new resource which can be a basic or direct container**
+## putCreate: creates a new resource which can be a basic or direct container
 
 can be used to create new basic or direct containers
 
@@ -179,7 +143,7 @@ updates its interaction model from the triples- but doesn't override an existing
 
 -   creates the membership resource if the PUT is creating a new DirectContainer and the membership resource isn't the DirectContainer itself
 
-**POST:**
+## POST:
 
 Add a new resource to a container, resource can be LDP-RS, BasicContainer, or DirectContainer.
 
