@@ -15,7 +15,7 @@ Note: subject URIs are URIs, they are not "scoped" by the containing graph or LD
 
 Schema sketch: **Visual Paradigm.app**
 
-![Pasted Graphic 1.tiff](blob:https://euangoddard.github.io/b85ffdcb-93ef-41a8-9025-57392cdd9798)
+![Example Domain Model](https://github.com/OSLC/ldp-app/blob/master/example/University%20Example.tiff)
 
 University
 
