@@ -12,6 +12,56 @@ LDPjs is a Node.js web application for handling LDP requests and displaying them
 
 Most of the rest of these notes cover details in service.js.
 
+## app.js
+
+Creates the express app, sets the routes, initializes the database, and sets up the graph visualization service.
+
+Uses config.json to specify the configuration information:
+{
+	"scheme": "http",
+	"host": "localhost",
+	"port": 3000,
+	"context": "/univ",
+	"storageImpl": "ldp-service-jena",
+	"jenaURL": "http://localhost:3030/univ/"
+}
+
+env configuration properties:
+* scheme - http or https
+* host - the host name
+* port - the http port
+* context - the root URI pathname for LDP resources serviced by this configuration. Other context roots could use a different storageImpl.
+* storageImpl - the concrete implementation of the storage.js services to use
+* jenaURL - for ldp-storage-jena, the URL of the Fuseki TDB dataset that provides the graph database to use. ./fuseki-server --config=../config-univ.ttl starts the Fuseki server using the dataset in the config-univ.ttl file. 
+
+
+App env configuration properties, there's a lot of stuff there to support Bluemix environment configuration.
+* listenHost - host for this app: environment or config.host
+* listenPort - port for this app: environment or config.port
+* scheme - for appBase and ldpBase
+* host
+* port
+* context - LDP root URI pathname
+* appBase - config scheme://host:port
+* ldpBase - config scheme://host:port/context - used only to initialize the root container in the example MongoDB database if it doesn't already exist. Simply creates an LDP BasicContainer at the ldpBase URL. This assumes the database has to have a root container, which could have been created by a PUT to an empty repository, or from OSLC discovery information used to initialize a ServiceProviderCatalog as a BasicContainer.
+
+ldpBase should be a BasicContainer in the database that is the root of the containment hierarchy for a particular data source. If this resource doesn't exist in the data source, it should be created, perhaps as part of storage.initi(env, callback)
+
+Sets the following routes:
+1. express.static(__dirname + '/public') to serve static HTML pages from ./public folder
+2. moved to ldp-service: route to fill in req.fullURL = env.appBase + req.originalUrl. appBase is the scheme//host:port from the env/config information.
+3. moved to ldp-sdervice: Route to fill in req.rawBody which is used in the jsonld and turtle parser, and in the LDP service PUT and POST methods to read the entity request body.
+4. Initializes the db storage services, if there were no errors:
+    1. initializes the app.use(ldpService(env)) - 
+        * moved to db.init(): attempts to db.get the root container and attempts to create it if it doesn't exist
+        * sets app.route(env.context + '*') , env.context is the ldpBase URL path name. Meaning the req.originalUrl is what matched this pathname, not the fullURL
+        * provides all the route.http methods (route.get(function(req, res, next), etc.) these all end in req.end(), and never call the route next() function.
+    2. initializes the vis services(app, env) - In the sample app index.html resource, every HTTP operation calls a refresh() function that calls visualize which does a GET on /v to get the JSON representation for d3 and redraws the graph, and gets the resource to update its content. 
+        * adds a route: app.get('/v', function(req, res, next) {
+        * uses the db storage service to read all the triples, converts them into a JSON representation that can be consumed by http://d3js.org/d3.v3.min.js 
+    3. the LDP and VIS services are on different routes (typically /r and /v) so only one of them will ever actually return anything. It is the index.html file that calls both of them to refresh its page.
+5. route to handle errors - writes an error to the console, and does res.send(500, 'Something broke!');
+
 ## GET: function get(req, res, includeBody)
 
 includeBody is a boolean to determine if the body should be returned - resource.head calls get(req, res, false), resource.get calls get(req, res, true) to share the common code. The problem is that head still causes the resource to be read and serialized, even though it isn't sent. This is inefficient, but may be necessary in order calculate the common headers and set the proper link headers for LDP containment..
